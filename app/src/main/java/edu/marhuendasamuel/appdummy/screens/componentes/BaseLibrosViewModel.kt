@@ -1,4 +1,4 @@
-package edu.marhuendasamuel.appdummy.screens.comunes
+package edu.marhuendasamuel.appdummy.screens.componentes
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope

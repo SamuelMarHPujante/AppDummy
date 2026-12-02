@@ -22,7 +22,7 @@ import coil3.request.ImageRequest
 import coil3.request.crossfade
 import edu.marhuendasamuel.appdummy.R
 import edu.marhuendasamuel.appdummy.data.model.Libro
-import edu.marhuendasamuel.appdummy.screens.comunes.LibrosUiState
+import edu.marhuendasamuel.appdummy.screens.componentes.LibrosUiState
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

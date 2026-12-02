@@ -9,7 +9,7 @@ class LocalDataSource(private val dao: LibrosDao) {
     fun observarPorTitulo(busqueda: String): Flow<List<Libro>> = dao.observarPorTitulo(busqueda)
     fun observarPorId(id: String): Flow<Libro?> = dao.observarPorId(id)
 
-    // Escritura
+    // ─── Escritura
 
     suspend fun upsertconservandoFavorito(libros: List<Libro>) = dao.upsertConservandoFavorito(libros)
     suspend fun toggleFavorito(id: String) = dao.toggleFavorito(id)
@@ -17,4 +17,5 @@ class LocalDataSource(private val dao: LibrosDao) {
     suspend fun insertarIgnorado(libros: List<Libro>) = dao.insertarIgnorado(libros)
     suspend fun obtenerAutores(): List<String>? = dao.obtenerAutores()
     suspend fun obtenerPorId(id: String): Libro? = dao.obtenerPorId(id)
+    suspend fun guardar(libro: Libro) = dao.upsert(libro)
 }

@@ -6,7 +6,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import edu.marhuendasamuel.appdummy.AppDummyApplication
 import edu.marhuendasamuel.appdummy.data.repository.LibrosRepository
-import edu.marhuendasamuel.appdummy.screens.comunes.BaseLibrosViewModel
+import edu.marhuendasamuel.appdummy.screens.componentes.BaseLibrosViewModel
 import kotlinx.coroutines.launch
 
 class LibrosViewModel(

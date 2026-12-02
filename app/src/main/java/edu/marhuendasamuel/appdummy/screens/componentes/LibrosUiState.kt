@@ -1,4 +1,4 @@
-package edu.marhuendasamuel.appdummy.screens.comunes
+package edu.marhuendasamuel.appdummy.screens.componentes
 
 import edu.marhuendasamuel.appdummy.data.model.Libro
 

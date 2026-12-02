@@ -13,7 +13,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import edu.marhuendasamuel.appdummy.screens.common.MuestraLibros
-import edu.marhuendasamuel.appdummy.screens.comunes.LibrosEvento
+import edu.marhuendasamuel.appdummy.screens.componentes.LibrosEvento
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 

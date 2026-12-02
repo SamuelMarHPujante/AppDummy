@@ -1,10 +1,18 @@
 package edu.marhuendasamuel.appdummy.data.repository
 
 import edu.marhuendasamuel.appdummy.data.datasource.local.LocalDataSource
+import edu.marhuendasamuel.appdummy.data.datasource.remote.RemoteDataSource
 import edu.marhuendasamuel.appdummy.data.model.Libro
 import kotlinx.coroutines.flow.Flow
+import retrofit2.HttpException
+import java.io.IOException
 
-class LibrosRepository(private val localDataSource: LocalDataSource) {
+class LibrosRepository(
+    private val localDataSource: LocalDataSource,
+    private val remoteDataSource: RemoteDataSource
+) {
+
+    // ─── Lectura local
     fun observarLibros(): Flow<List<Libro>> = localDataSource.observarTodos()
     fun observarFavoritos(): Flow<List<Libro>> = localDataSource.observarFavoritos()
     fun observarPorId(id: String): Flow<Libro?> = localDataSource.observarPorId(id)
@@ -15,7 +23,35 @@ class LibrosRepository(private val localDataSource: LocalDataSource) {
     suspend fun obtenerAutores(): List<String>? = localDataSource.obtenerAutores()
     suspend fun obtenerPorId(id: String): Libro? = localDataSource.obtenerPorId(id)
 
+    // ─── Escritura local
+    suspend fun guardarLibro(libro: Libro) = localDataSource.guardar(libro)
 
+    // ─── Escritura remota
+    suspend fun buscarEnApiPorTitulo(titulo: String): Result<List<Libro>> =
+        ejecutarPeticion { remoteDataSource.buscarPorTitulo(titulo) }
+
+    suspend fun buscarEnApiPorIsbn(isbn: String): Result<Libro?> =
+        ejecutarPeticion { remoteDataSource.buscarPorIsbn(isbn) }
+
+    private suspend fun <T> ejecutarPeticion(bloque: suspend () -> T): Result<T> =
+        try {
+            Result.success(bloque())
+        } catch (e: IOException) {
+            Result.failure(Exception("Sin conexión a internet. Comprueba la red."))
+        } catch (e: HttpException) {
+            Result.failure(Exception(mensajeDeError(e.code())))
+        }
+
+    private fun mensajeDeError(codigo: Int): String = when (codigo) {
+        403 -> "Acceso denegado: se ha superado el límite de peticiones."
+        404 -> "Recurso no encontrado en Open Library."
+        429 -> "Demasiadas peticiones. Inténtalo dentro de unos segundos."
+        in 500..599 -> "Error del servidor de Open Library ($codigo)."
+        else -> "Error HTTP $codigo"
+    }
+
+
+    // ─── Código temporal
     private val libros = listOf(
         Libro(
             id = "1",
