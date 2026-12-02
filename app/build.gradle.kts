@@ -38,6 +38,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
@@ -98,4 +99,19 @@ dependencies {
 
     // Gson — deserialización de JSON a objetos Kotlin/Java
     implementation("com.google.code.gson:gson:2.14.0")
+
+    // Retrofit — cliente HTTP con soporte nativo a corrutinas
+    implementation(libs.retrofit)
+    implementation(libs.retrofit.converter.gson)
+
+    // OkHttp — cliente HTTP subyacente + interceptor de logs para desarrollo
+    implementation(libs.okhttp)
+    implementation(libs.okhttp.logging.interceptor)
+
+    // Gson — deserialización de JSON a objetos Kotlin/Java (ya añadido en T4)
+    implementation(libs.gson)
+
+    // Coil — carga asíncrona de imágenes en Compose (ya añadido en bloques anteriores)
+    implementation(libs.coil.compose)
+    implementation(libs.coil.network.okhttp)
 }
