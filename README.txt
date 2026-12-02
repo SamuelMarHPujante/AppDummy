@@ -1,5 +1,5 @@
 # AppDummy v3 — G-APPDUMMY-V3
-Nombre y apellidos · NIA
+Legolas Marhuenda Pujante · 10509854
 
 ## Qué hace
 (3–5 líneas)
@@ -9,6 +9,8 @@ Diagrama en texto de las capas y una línea por clase principal.
 
 ## Dependencias añadidas
 | Librería | Para qué |
+|----------|----------|
+|   room   | Gestión de base de datos|
 
 ## Permisos declarados
 | Permiso | Por qué es necesario |
