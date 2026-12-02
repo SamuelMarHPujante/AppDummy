@@ -61,7 +61,7 @@ class LibrosViewModelTest {
         val estadoInicial = viewModel.uiState.value as LibrosUiState.Exito
         val libro = estadoInicial.libros.first()
 
-        viewModel.toggleFavorito(libro.id)
+        viewModel.toggleFavorito(libro)
 
         val estadoFinal = viewModel.uiState.value as LibrosUiState.Exito
         val modificada = estadoFinal.libros.find { it.id == libro.id }!!
