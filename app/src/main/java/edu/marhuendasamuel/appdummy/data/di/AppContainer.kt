@@ -19,7 +19,6 @@ class DefaultAppContainer(context: Context) : AppContainer {
     // ─── Capa local
     private val database by lazy { AppDatabase.getDatabase(context) }
     private val localDataSource: LocalDataSource by lazy { LocalDataSource(database.libroDao()) }
-    override val librosRepository: LibrosRepository by lazy { LibrosRepository(localDataSource) }
 
     // ─── Capa remota
     override val okHttpClient: OkHttpClient by lazy { RetrofitClient.okHttpClient }

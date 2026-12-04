@@ -27,7 +27,15 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
                 PantallaListado(
                     onNavegaADetalle = { id ->
                         navController.navigate(Detalle(id = id))
-                    }
+                    },
+                    onNavegaANuevoLibro = { navController.navigate(NuevoLibro) }
+                )
+            }
+
+            composable<NuevoLibro> {
+                PantallaNuevoLibro(
+                    onGuardado = { navController.navigateUp() },
+                    onCancelar = { navController.navigateUp() }
                 )
             }
 
