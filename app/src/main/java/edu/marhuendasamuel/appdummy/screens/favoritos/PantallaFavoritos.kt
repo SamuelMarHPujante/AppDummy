@@ -20,7 +20,8 @@ import kotlinx.coroutines.launch
 @Composable
 fun PantallaFavoritos(
     viewModel: FavoritosViewModel = viewModel(factory = FavoritosViewModel.Factory),
-    onNavegaADetalle: (String) -> Unit = {}
+    onNavegaADetalle: (String) -> Unit = {},
+    onNavegaANuevoLibro: () -> Unit = {}
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -54,9 +55,9 @@ fun PantallaFavoritos(
         onAutorSelected = viewModel::actualizarAutorSeleccionado,
         uiState = uiState,
         onNavegaADetalle = onNavegaADetalle,
+        onNavegaANuevoLibro = {},
         onToggleLeido = { viewModel.toggleLeido(it) },
         onToggleFavorito = { viewModel.toggleFavorito(it) },
-        onReintentar = {},
         snackbarHostState = snackbarHostState
     )
 }

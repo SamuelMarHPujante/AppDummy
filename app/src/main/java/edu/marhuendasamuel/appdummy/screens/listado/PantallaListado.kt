@@ -13,7 +13,8 @@ import edu.marhuendasamuel.appdummy.screens.componentes.LibrosEvento
 @Composable
 fun PantallaListado(
     viewModel: LibrosViewModel = viewModel(factory = LibrosViewModel.Factory),
-    onNavegaADetalle: (String) -> Unit = {}
+    onNavegaADetalle: (String) -> Unit = {},
+    onNavegaANuevoLibro: () -> Unit = {}
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -47,9 +48,9 @@ fun PantallaListado(
         onAutorSelected = viewModel::actualizarAutorSeleccionado,
         uiState = uiState,
         onNavegaADetalle = onNavegaADetalle,
+        onNavegaANuevoLibro = onNavegaANuevoLibro,
         onToggleLeido = { viewModel.toggleLeido(it) },
         onToggleFavorito = { viewModel.toggleFavorito(it) },
-        onReintentar = viewModel::cargarLibros,
         snackbarHostState = snackbarHostState
     )
 }

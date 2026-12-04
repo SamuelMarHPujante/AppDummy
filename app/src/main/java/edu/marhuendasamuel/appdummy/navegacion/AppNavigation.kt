@@ -12,6 +12,7 @@ import androidx.navigation.toRoute
 import edu.marhuendasamuel.appdummy.screens.detalle.PantallaDetalle
 import edu.marhuendasamuel.appdummy.screens.favoritos.PantallaFavoritos
 import edu.marhuendasamuel.appdummy.screens.listado.PantallaListado
+import edu.marhuendasamuel.appdummy.screens.nuevo.PantallaNuevoLibro
 
 @Composable
 fun AppNavigation(navController: NavHostController = rememberNavController()) {

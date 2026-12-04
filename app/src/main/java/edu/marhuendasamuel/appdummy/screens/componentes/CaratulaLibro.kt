@@ -16,7 +16,7 @@ import edu.marhuendasamuel.appdummy.R
 
 @Composable
 fun CaratulaLibro(
-    coverUrl: String,
+    coverUrl: String?,
     titulo: String,
     modifier: Modifier = Modifier
 ) {

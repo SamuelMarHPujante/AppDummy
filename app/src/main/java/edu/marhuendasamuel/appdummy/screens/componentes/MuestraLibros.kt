@@ -35,9 +35,9 @@ fun MuestraLibros(
     onAutorSelected: (String) -> Unit,
     uiState: LibrosUiState,
     onNavegaADetalle: (String) -> Unit,
+    onNavegaANuevoLibro: () -> Unit = {},
     onToggleLeido: (Libro) -> Unit,
     onToggleFavorito: (Libro) -> Unit,
-    onReintentar: () -> Unit,
     onPerfilClick: () -> Unit = {},
     snackbarHostState: SnackbarHostState
 ) {
@@ -53,8 +53,8 @@ fun MuestraLibros(
             )
         },
         floatingActionButton = {
-            FloatingActionButton(onClick = onReintentar) {
-                Icon(Icons.Default.Add, contentDescription = "Añadir")
+            FloatingActionButton(onClick = onNavegaANuevoLibro) {
+                Icon(Icons.Default.Add, contentDescription = "Añadir libro")
             }
         },
         snackbarHost = { SnackbarHost(snackbarHostState) }

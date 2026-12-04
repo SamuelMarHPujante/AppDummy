@@ -18,6 +18,7 @@ fun LibroDto.toLibro(isbnBuscado: String? = null): Libro? {
         autor = authorName
             ?.filter { it.isNotBlank() }
             ?.joinToString(", ")
+            ?.takeIf { it.isNotBlank() }
             ?: "Autor desconocido",
         year = firstPublishYear,
         isbn = isbn13,
