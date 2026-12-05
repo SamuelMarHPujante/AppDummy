@@ -7,7 +7,6 @@ Api de Open Library, empleando la arquitectura offline-first en el proceso y la 
 para la maniobra de datos.
 
 ## Arquitectura
-Diagrama en texto de las capas y una línea por clase principal.
 com.ejemplo.appdummy/
 ├── AppDummyApplication.kt
 ├── MainActivity.kt
