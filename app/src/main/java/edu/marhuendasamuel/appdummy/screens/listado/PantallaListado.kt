@@ -16,14 +16,17 @@ fun PantallaListado(
     onNavegaADetalle: (String) -> Unit = {},
     onNavegaANuevoLibro: () -> Unit = {}
 ) {
-    val snackbarHostState = remember { SnackbarHostState() }
-    val scope = rememberCoroutineScope()
-    var snackbarJob by remember { mutableStateOf<Job?>(null) }
-
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val busqueda by viewModel.busqueda.collectAsStateWithLifecycle()
     val autorSeleccionado by viewModel.autorSeleccionado.collectAsStateWithLifecycle()
     val autores by viewModel.autores.collectAsStateWithLifecycle()
+    val estaSincronizando by viewModel.estaSincronizando.collectAsStateWithLifecycle()
+    val hayConexion by viewModel.hayConexion.collectAsStateWithLifecycle()
+    val ultimaSincronizacion by viewModel.ultimaSincronizacion.collectAsStateWithLifecycle()
+
+    val scope = rememberCoroutineScope()
+    val snackbarHostState = remember { SnackbarHostState() }
+    var snackbarJob by remember { mutableStateOf<Job?>(null) }
 
     LaunchedEffect(Unit) {
         viewModel.eventos.collect { evento ->
@@ -35,22 +38,30 @@ fun PantallaListado(
                         snackbarHostState.showSnackbar(evento.mensaje)
                     }
                 }
-                is LibrosEvento.NavegarADetalle -> { /* navController.navigate(ruta tipada — ver T3 )*/ }
+                is LibrosEvento.NavegarADetalle -> { /* navController.navigate(ruta tipada — ver T3) */ }
             }
         }
     }
 
     MuestraLibros(
-        busqueda = busqueda,
-        onBusquedaChanged = viewModel::actualizarBusqueda,
-        autores = autores,
-        autorSeleccionado = autorSeleccionado,
-        onAutorSelected = viewModel::actualizarAutorSeleccionado,
-        uiState = uiState,
+        tituloApp = "AppDummy - Biblioteca",
         onNavegaADetalle = onNavegaADetalle,
         onNavegaANuevoLibro = onNavegaANuevoLibro,
-        onToggleLeido = { viewModel.toggleLeido(it) },
+
+        uiState = uiState,
+        busqueda = busqueda,
+        autorSeleccionado = autorSeleccionado,
+        autores = autores,
+        estaSincronizando = estaSincronizando,
+        hayConexion = hayConexion,
+        ultimaSincronizacion = ultimaSincronizacion,
+
+        onBusquedaChanged = viewModel::actualizarBusqueda,
+        onAutorSelected = viewModel::actualizarAutorSeleccionado,
         onToggleFavorito = { viewModel.toggleFavorito(it) },
+        onToggleLeido = { viewModel.toggleLeido(it) },
+
+        onSincronizar = viewModel::sincronizar,
         snackbarHostState = snackbarHostState
     )
 }

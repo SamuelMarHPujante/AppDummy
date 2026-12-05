@@ -6,12 +6,14 @@ import edu.marhuendasamuel.appdummy.data.datasource.local.LocalDataSource
 import edu.marhuendasamuel.appdummy.data.datasource.remote.RemoteDataSource
 import edu.marhuendasamuel.appdummy.data.datasource.remote.RetrofitClient
 import edu.marhuendasamuel.appdummy.data.repository.LibrosRepository
+import edu.marhuendasamuel.appdummy.utils.ObservadorConectividad
 import okhttp3.OkHttpClient
 import kotlin.getValue
 
 interface AppContainer {
     val librosRepository: LibrosRepository
     val okHttpClient: OkHttpClient
+    val observadorConectividad: ObservadorConectividad
 }
 
 class DefaultAppContainer(context: Context) : AppContainer {
@@ -25,7 +27,14 @@ class DefaultAppContainer(context: Context) : AppContainer {
     private val remoteDataSource: RemoteDataSource by lazy {
         RemoteDataSource(RetrofitClient.openLibraryApiService)
     }
+
+    // ─── Repositorio
     override val librosRepository: LibrosRepository by lazy {
         LibrosRepository(localDataSource, remoteDataSource)
+    }
+
+    // ─── Servicios del sistema
+    override val observadorConectividad: ObservadorConectividad by lazy {
+        ObservadorConectividad(context.applicationContext)
     }
 }

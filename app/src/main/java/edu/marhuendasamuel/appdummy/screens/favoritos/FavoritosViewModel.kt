@@ -6,17 +6,26 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import edu.marhuendasamuel.appdummy.AppDummyApplication
 import edu.marhuendasamuel.appdummy.data.repository.LibrosRepository
 import edu.marhuendasamuel.appdummy.screens.componentes.BaseLibrosViewModel
+import edu.marhuendasamuel.appdummy.utils.ObservadorConectividad
 
 class FavoritosViewModel(
-    repository: LibrosRepository
-) : BaseLibrosViewModel(repository, repository.observarFavoritos()) {
+    repository: LibrosRepository,
+    observadorConectividad: ObservadorConectividad
+) : BaseLibrosViewModel(
+        repository = repository,
+        observadorConectividad = observadorConectividad,
+        flujoPrincipal = repository.observarFavoritos()
+) {
     companion object {
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 val app = checkNotNull(
                     this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY]
                 ) as AppDummyApplication
-                FavoritosViewModel(app.container.librosRepository)
+                FavoritosViewModel(
+                    repository = app.container.librosRepository,
+                    observadorConectividad = app.container.observadorConectividad
+                )
             }
         }
     }

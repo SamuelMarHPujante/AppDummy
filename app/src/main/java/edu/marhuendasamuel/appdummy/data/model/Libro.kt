@@ -34,11 +34,16 @@ data class Libro(
     @ColumnInfo(name = "cover")
     val cover: String? = null,
 
+    // ─── Campos locales
+
     @ColumnInfo(name = "es_favorito")
     val esFavorito: Boolean = false,
 
     @ColumnInfo(name = "leido")
-    val leido: Boolean = false
+    val leido: Boolean = false,
+
+    @ColumnInfo(name = "actualizado_en")
+    val actualizadoEn: Long = 0L
 )
 
 @Entity(tableName = "generos")

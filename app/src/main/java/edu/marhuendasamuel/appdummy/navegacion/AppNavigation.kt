@@ -52,7 +52,8 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
                 PantallaFavoritos(
                     onNavegaADetalle = { id ->
                         navController.navigate(Detalle(id = id))
-                    }
+                    },
+                    onNavegaANuevoLibro = { navController.navigate(NuevoLibro) }
                 )
             }
         }

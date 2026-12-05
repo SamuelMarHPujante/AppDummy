@@ -3,35 +3,90 @@ package edu.marhuendasamuel.appdummy.data.repository
 import edu.marhuendasamuel.appdummy.data.datasource.local.LocalDataSource
 import edu.marhuendasamuel.appdummy.data.datasource.remote.RemoteDataSource
 import edu.marhuendasamuel.appdummy.data.model.Libro
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import retrofit2.HttpException
 import java.io.IOException
+import kotlin.math.sin
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.milliseconds
 
 class LibrosRepository(
     private val localDataSource: LocalDataSource,
     private val remoteDataSource: RemoteDataSource
 ) {
+    companion object {
+        private val PERIODO_VALIDEZ = 7.days
+        private const val MAXIMO_POR_SINCRONIZACION = 20
+        private val PAUSA_ENTRE_PETICIONES = 1_100.milliseconds
+    }
 
     // ─── Lectura local
     fun observarLibros(): Flow<List<Libro>> = localDataSource.observarTodos()
     fun observarFavoritos(): Flow<List<Libro>> = localDataSource.observarFavoritos()
     fun observarPorId(id: String): Flow<Libro?> = localDataSource.observarPorId(id)
 
-    suspend fun toggleFavorito(id: String) = localDataSource.toggleFavorito(id)
-    suspend fun toggleLeido(id: String) = localDataSource.toggleLeido(id)
-    suspend fun insertarIgnorando(libros: List<Libro>) = localDataSource.insertarIgnorado(libros)
-    suspend fun obtenerAutores(): List<String>? = localDataSource.obtenerAutores()
-    suspend fun obtenerPorId(id: String): Libro? = localDataSource.obtenerPorId(id)
+    fun observarPorTitulo(texto: String): Flow<List<Libro>> =
+        localDataSource.observarPorTitulo(texto)
+
+    fun observarUltimaSincronizacion(): Flow<Long?> =
+        localDataSource.observarUltimaSincronizacion()
 
     // ─── Escritura local
+
+    suspend fun toggleFavorito(id: String) = localDataSource.toggleFavorito(id)
+    suspend fun toggleLeido(id: String) = localDataSource.toggleLeido(id)
+    suspend fun obtenerAutores(): List<String>? = localDataSource.obtenerAutores()
+    suspend fun obtenerPorId(id: String): Libro? = localDataSource.obtenerPorId(id)
     suspend fun guardarLibro(libro: Libro) = localDataSource.guardar(libro)
+    suspend fun insertarIgnorando(libros: List<Libro>) = localDataSource.insertarIgnorado(libros)
 
     // ─── Escritura remota
+
     suspend fun buscarEnApiPorTitulo(titulo: String): Result<List<Libro>> =
         ejecutarPeticion { remoteDataSource.buscarPorTitulo(titulo) }
 
     suspend fun buscarEnApiPorIsbn(isbn: String): Result<Libro?> =
         ejecutarPeticion { remoteDataSource.buscarPorIsbn(isbn) }
+
+    // ─── Sincronización offline-first
+
+    suspend fun sincronizarBiblioteca(forzar: Boolean = false): ResultadoSincronizacion {
+        val ahora = System.currentTimeMillis()
+        val limite = if (forzar) ahora else ahora - PERIODO_VALIDEZ.inWholeMilliseconds
+
+        val pendientes = localDataSource.obtenerCaducados(limite, MAXIMO_POR_SINCRONIZACION)
+        if (pendientes.isEmpty()) return ResultadoSincronizacion()
+
+        var actualizados = 0
+        var sinCambios = 0
+
+        for ((indice, libro) in pendientes.withIndex()) {
+            if (indice > 0) delay(PAUSA_ENTRE_PETICIONES)
+            val remoto = ejecutarPeticion { remoteDataSource.buscarPorIsbn(libro.isbn) }
+                .getOrElse { error ->
+                    return ResultadoSincronizacion(actualizados, sinCambios, error.message)
+                }
+
+            val instante = System.currentTimeMillis()
+
+            if (remoto == null) {
+                localDataSource.marcarComprobado(libro.id, instante)
+                sinCambios++
+            } else {
+                localDataSource.refrescarDesdeRed(
+                    id = libro.id,
+                    datos = remoto.copy(isbn = remoto.isbn.ifBlank { libro.isbn }),
+                    instante = instante
+                )
+                actualizados++
+            }
+        }
+
+        return ResultadoSincronizacion(actualizados, sinCambios)
+    }
+
+    // ─── Traducción de excepciones a Result
 
     private suspend fun <T> ejecutarPeticion(bloque: suspend () -> T): Result<T> =
         try {
@@ -48,38 +103,5 @@ class LibrosRepository(
         429 -> "Demasiadas peticiones. Inténtalo dentro de unos segundos."
         in 500..599 -> "Error del servidor de Open Library ($codigo)."
         else -> "Error HTTP $codigo"
-    }
-
-
-    // ─── Código temporal
-    private val libros = listOf(
-        Libro(
-            id = "1",
-            titulo = "Proyecto Hail Mary",
-            autor = "Andy Weir",
-            year = 2021,
-            isbn = "9788418037016",
-            cover = "https://covers.openlibrary.org/b/isbn/9788418037016-L.jpg",
-            esFavorito = true,
-            leido = false
-        ),
-        Libro(
-            id = "2",
-            titulo = "Juego de tronos",
-            autor = "George R.R. Martin",
-            year = 1996,
-            isbn = "9780307951182",
-            cover = "https://covers.openlibrary.org/b/isbn/9780307951182-L.jpg",
-            esFavorito = true,
-            leido = true
-        ),
-        Libro("3", "Festín de cuervos", "George R.R. Martin", 2005, "9780307951212", "https://covers.openlibrary.org/b/isbn/9780307951212-L.jpg", false, false),
-        Libro("4", "Cementerio de Animales", "Stephen King", 1983, "9788401499845", "https://covers.openlibrary.org/b/isbn/9788401499845-L.jpg", false, true),
-        Libro("5", "El juego de Ender", "Orson Scott Card", 1985, "9788498720068", "https://covers.openlibrary.org/b/isbn/9788498720068-L.jpg", false, true)
-    )
-
-    // Se modifica para hacer una carga inicial.
-    fun getLibros(): List<Libro> {
-        return libros
     }
 }

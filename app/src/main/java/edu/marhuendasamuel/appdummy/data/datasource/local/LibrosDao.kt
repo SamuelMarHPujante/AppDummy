@@ -72,21 +72,58 @@ interface LibrosDao {
     suspend fun toggleLeido(id: String)
 
     @Transaction
-    suspend fun upsertConservandoFavorito(libros: List<Libro>) {
+    suspend fun upsertConservandoFavorito(libros: List<Libro>, instante: Long) {
         val resultados = insertarIgnorado(libros)
-        libros.forEachIndexed { index, libro ->
-            if (resultados[index] == -1L) {
+        libros.forEachIndexed { indice, libro ->
+            if (resultados[indice] == -1L) {
                 actualizarDesdeRed(
                     id = libro.id,
                     titulo = libro.titulo,
                     autor = libro.autor,
                     year = libro.year,
                     isbn = libro.isbn,
-                    cover = libro.cover
+                    cover = libro.cover,
+                    actualizadoEn = instante
                 )
             }
         }
     }
+
+    // ─── Sincronización
+
+    @Query("""
+        SELECT * FROM libros
+        WHERE isbn <> '' AND actualizado_en < :anteriorA
+        ORDER BY actualizado_en ASC
+        LIMIT :maximo
+    """)
+    suspend fun obtenerCaducados(anteriorA: Long, maximo: Int): List<Libro>
+
+    @Query("SELECT MAX(actualizado_en) FROM libros")
+    fun observarUltimaSincronizacion(): Flow<Long?>
+
+    @Query("""
+        UPDATE libros SET
+            titulo = :titulo,
+            autor = :autor,
+            year = :year,
+            isbn = :isbn,
+            cover = :cover,
+            actualizado_en = :actualizadoEn
+        WHERE id = :id
+    """)
+    suspend fun actualizarDesdeRed(
+        id: String,
+        titulo: String,
+        autor: String,
+        year: Int?,
+        isbn: String,
+        cover: String?,
+        actualizadoEn: Long
+    )
+
+    @Query("UPDATE libros SET actualizado_en = :instante WHERE id = :id")
+    suspend fun marcarComprobado(id: String, instante: Long)
 }
 
 @Dao
