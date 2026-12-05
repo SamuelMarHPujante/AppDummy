@@ -1,5 +1,7 @@
 package edu.marhuendasamuel.appdummy.screens.listado
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.tooling.preview.Preview
@@ -45,8 +47,14 @@ fun PantallaListado(
 
     MuestraLibros(
         tituloApp = "AppDummy - Biblioteca",
+        placeholderBusqueda = "Buscar en mi biblioteca...",
         onNavegaADetalle = onNavegaADetalle,
         onNavegaANuevoLibro = onNavegaANuevoLibro,
+
+        iconoVacio = Icons.AutoMirrored.Filled.MenuBook,
+        tituloVacio = "Tu biblioteca está vacía",
+        subtituloVacio = "Puedes buscarlo en Open Library y añadirlo a tu biblioteca.",
+        mostrarBotonAnyadir = true,
 
         uiState = uiState,
         busqueda = busqueda,

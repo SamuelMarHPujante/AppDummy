@@ -12,11 +12,6 @@ import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
 
-sealed class LibrosEvento {
-    data class MostrarSnackbar(val mensaje: String) : LibrosEvento()
-    data class NavegarADetalle(val id: Int) : LibrosEvento()
-}
-
 @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
 abstract class BaseLibrosViewModel(
     protected val repository: LibrosRepository,

@@ -19,6 +19,7 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -34,11 +35,13 @@ import edu.marhuendasamuel.appdummy.screens.componentes.LibrosUiState
 fun MuestraLibros(
     tituloApp: String = "AppDummy",
     placeholderBusqueda: String = "Buscar en mi biblioteca...",
+    onNavegaADetalle: (String) -> Unit,
+    onNavegaANuevoLibro: () -> Unit = {},
+
+    iconoVacio: ImageVector = Icons.AutoMirrored.Filled.MenuBook,
     tituloVacio: String = "Tu biblioteca está vacía",
     subtituloVacio: String = "Puedes buscarlo en Open Library y añadirlo a tu biblioteca.",
     mostrarBotonAnyadir: Boolean = true,
-    onNavegaADetalle: (String) -> Unit,
-    onNavegaANuevoLibro: () -> Unit = {},
 
     uiState: LibrosUiState,
     busqueda: String,
@@ -72,7 +75,7 @@ fun MuestraLibros(
                 },
                 actions = {
                     IconButton(
-                        onClick = { onSincronizar },
+                        onClick = { onSincronizar(true) },
                         enabled = !estaSincronizando
                     ) {
                         Icon(Icons.Default.Refresh, contentDescription = "Sincronizar")
@@ -167,6 +170,7 @@ fun MuestraLibros(
                                 item {
                                     EstadoVacio(
                                         busqueda = busqueda,
+                                        iconoVacio = iconoVacio,
                                         tituloVacio = tituloVacio,
                                         subtituloVacio = subtituloVacio,
                                         mostrarBotonAnyadir = mostrarBotonAnyadir,
@@ -296,6 +300,7 @@ private fun BannerSinConexion() {
 @Composable
 private fun EstadoVacio(
     busqueda: String,
+    iconoVacio: ImageVector,
     tituloVacio: String,
     subtituloVacio: String,
     mostrarBotonAnyadir: Boolean,
@@ -308,7 +313,7 @@ private fun EstadoVacio(
             .padding(32.dp)
     ) {
         Icon(
-            imageVector = if (mostrarBotonAnyadir) Icons.AutoMirrored.Filled.MenuBook else Icons.Default.FavoriteBorder,
+            imageVector = iconoVacio,
             contentDescription = null,
             modifier = Modifier.size(64.dp),
             tint = MaterialTheme.colorScheme.onSurfaceVariant

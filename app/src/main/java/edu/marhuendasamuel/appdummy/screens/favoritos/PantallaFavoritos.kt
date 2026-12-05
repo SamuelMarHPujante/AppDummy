@@ -1,5 +1,7 @@
 package edu.marhuendasamuel.appdummy.screens.favoritos
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
@@ -53,11 +55,13 @@ fun PantallaFavoritos(
     MuestraLibros(
         tituloApp = "AppDummy - Favoritos",
         placeholderBusqueda = "Buscar en mis favoritos...",
+        onNavegaADetalle = onNavegaADetalle,
+        onNavegaANuevoLibro = onNavegaANuevoLibro,
+
+        iconoVacio = Icons.Default.FavoriteBorder,
         tituloVacio = "Aún no tienes favoritos",
         subtituloVacio = "Pulsa el corazón en cualquier libro de tu catálogo para guardarlo aquí.",
         mostrarBotonAnyadir = false,
-        onNavegaADetalle = onNavegaADetalle,
-        onNavegaANuevoLibro = onNavegaANuevoLibro,
 
         uiState = uiState,
         busqueda = busqueda,
