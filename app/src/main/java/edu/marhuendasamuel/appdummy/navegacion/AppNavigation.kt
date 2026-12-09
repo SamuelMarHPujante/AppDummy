@@ -9,6 +9,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import edu.marhuendasamuel.appdummy.screens.PantallaBienvenida
 import edu.marhuendasamuel.appdummy.screens.detalle.PantallaDetalle
 import edu.marhuendasamuel.appdummy.screens.favoritos.PantallaFavoritos
 import edu.marhuendasamuel.appdummy.screens.listado.PantallaListado
@@ -21,9 +22,15 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
     ) { innerPadding ->
         NavHost(
             navController = navController,
-            startDestination = Listado,
+            startDestination = Inicio,
             modifier = Modifier.padding(innerPadding)
         ) {
+            composable<Inicio> {
+                PantallaBienvenida(onEntrar = {
+                    navController.navigate(Listado) { popUpTo<Inicio> { inclusive = true } }
+                })
+            }
+
             composable<Listado> {
                 PantallaListado(
                     onNavegaADetalle = { id ->
