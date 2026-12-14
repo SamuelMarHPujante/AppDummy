@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- Permite compartir archivos guardados en context.cacheDir -->
+    <cache-path
+        name="backups"
+        path="." />
+</paths>
