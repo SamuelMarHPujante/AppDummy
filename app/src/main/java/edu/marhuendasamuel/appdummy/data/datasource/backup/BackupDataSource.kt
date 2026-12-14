@@ -1,4 +1,4 @@
-package edu.marhuendasamuel.appdummy.data.datasource.local
+package edu.marhuendasamuel.appdummy.data.datasource.backup
 
 import android.content.Context
 import android.net.Uri
@@ -6,7 +6,6 @@ import androidx.core.content.FileProvider
 import edu.marhuendasamuel.appdummy.data.model.Libro
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import java.io.File
 
