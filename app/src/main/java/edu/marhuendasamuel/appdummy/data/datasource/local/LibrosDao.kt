@@ -6,6 +6,7 @@ import edu.marhuendasamuel.appdummy.data.model.GeneroConLibros
 import kotlinx.coroutines.flow.Flow
 import edu.marhuendasamuel.appdummy.data.model.Libro
 import edu.marhuendasamuel.appdummy.data.model.LibroGenero
+import edu.marhuendasamuel.appdummy.data.repository.ResultadoImportacion
 
 @Dao
 interface LibrosDao {
@@ -87,6 +88,44 @@ interface LibrosDao {
                 )
             }
         }
+    }
+
+    // ─── Importación de copia de seguridad
+
+    @Transaction
+    suspend fun fusionarBackup(libros: List<Libro>): ResultadoImportacion {
+        var insertados = 0
+        var actualizados = 0
+        var descartados = 0
+
+        for (libro in libros) {
+            if (libro.id.isBlank() || libro.titulo.isBlank()) {
+                descartados++
+                continue
+            }
+
+            val resultadoInsert = insertarIgnorado(listOf(libro)).first()
+
+            if (resultadoInsert != 1L) {
+                insertados++
+            } else {
+                actualizarDesdeRed(
+                    id = libro.id,
+                    titulo = libro.titulo,
+                    autor = libro.autor,
+                    year = libro.year,
+                    isbn = libro.isbn,
+                    cover = libro.cover
+                )
+                actualizados++
+            }
+        }
+
+        return ResultadoImportacion(
+            insertados,
+            actualizados,
+            descartados
+        )
     }
 
     // ─── Sincronización
