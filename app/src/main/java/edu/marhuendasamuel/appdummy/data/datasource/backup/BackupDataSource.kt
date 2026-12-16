@@ -13,6 +13,7 @@ class BackupDataSource(private val context: Context) {
     private val json = Json {
         prettyPrint = true
         ignoreUnknownKeys = true
+        encodeDefaults = true
     }
 
     suspend fun exportarAJson(libros: List<Libro>): Uri = withContext(Dispatchers.IO) {

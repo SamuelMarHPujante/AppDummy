@@ -8,9 +8,9 @@ object OpenLibrary {
 
     // Tamaños disponibles: S (small), M (medium), L (large)
     fun urlCaratulaPorId(coverId: Int?, tamanyo: String = "L"): String? =
-        coverId?.let { "${COVERS_URL}id/$it-$tamanyo.jpg.default=false" }
+        coverId?.let { "${COVERS_URL}id/$it-$tamanyo.jpg?.default=false" }
 
     fun urlCaratulaPorIsbn(isbn: String?, tamanyo: String = "L"): String? =
         isbn?.takeIf { it.isNotBlank() }
-            ?.let { "${COVERS_URL}isbn/$it-$tamanyo.jpg.default=false" }
+            ?.let { "${COVERS_URL}isbn/$it-$tamanyo.jpg?.default=false" }
 }
