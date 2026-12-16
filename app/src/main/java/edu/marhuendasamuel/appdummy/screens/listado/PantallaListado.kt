@@ -1,9 +1,11 @@
 package edu.marhuendasamuel.appdummy.screens.listado
 
+import android.content.Intent
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -11,6 +13,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import edu.marhuendasamuel.appdummy.screens.common.MuestraLibros
 import edu.marhuendasamuel.appdummy.screens.componentes.LibrosEvento
+import edu.marhuendasamuel.appdummy.screens.componentes.rememberBackupLauncherYDialogo
 
 @Composable
 fun PantallaListado(
@@ -30,6 +33,15 @@ fun PantallaListado(
     val snackbarHostState = remember { SnackbarHostState() }
     var snackbarJob by remember { mutableStateOf<Job?>(null) }
 
+    val context = LocalContext.current
+    val resumenImportacion by viewModel.resumenImportacion.collectAsStateWithLifecycle()
+
+    val abrirSelectorImportacion = rememberBackupLauncherYDialogo(
+        resumenImportacion = resumenImportacion,
+        onImportarUri = viewModel::importarBackup,
+        onCerrarResumen = viewModel::cerrarResumenImportacion
+    )
+
     LaunchedEffect(Unit) {
         viewModel.eventos.collect { evento ->
             when (evento) {
@@ -41,6 +53,15 @@ fun PantallaListado(
                     }
                 }
                 is LibrosEvento.NavegarADetalle -> { /* navController.navigate(ruta tipada — ver T3) */ }
+                is LibrosEvento.CompartirBackup -> {
+                    val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                        type = "application/json"
+                        putExtra(Intent.EXTRA_STREAM, evento.uri)
+                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    }
+                    val chooser = Intent.createChooser(sendIntent, "Compartir copia de seguridad")
+                    context.startActivity(chooser)
+                }
             }
         }
     }
@@ -70,6 +91,8 @@ fun PantallaListado(
         onToggleLeido = { viewModel.toggleLeido(it) },
 
         onSincronizar = viewModel::sincronizar,
+        onExportarBackup = viewModel::exportarBackup,
+        onImportarBackup = abrirSelectorImportacion,
         snackbarHostState = snackbarHostState
     )
 }

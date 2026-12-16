@@ -29,6 +29,10 @@ import coil3.request.crossfade
 import edu.marhuendasamuel.appdummy.R
 import edu.marhuendasamuel.appdummy.data.model.Libro
 import edu.marhuendasamuel.appdummy.screens.componentes.LibrosUiState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -58,6 +62,8 @@ fun MuestraLibros(
 
     onSincronizar: (Boolean) -> Unit,
     onPerfilClick: () -> Unit = {},
+    onExportarBackup: () -> Unit = {},
+    onImportarBackup: () -> Unit = {},
     snackbarHostState: SnackbarHostState
 ) {
     Scaffold(
@@ -74,6 +80,8 @@ fun MuestraLibros(
                     }
                 },
                 actions = {
+                    var menuAbierto by remember { mutableStateOf(false) }
+
                     IconButton(
                         onClick = { onSincronizar(true) },
                         enabled = !estaSincronizando
@@ -82,6 +90,32 @@ fun MuestraLibros(
                     }
                     IconButton(onClick = onPerfilClick) { // no hace nada de momento
                         Icon(Icons.Default.AccountCircle, contentDescription = "Perfil")
+                    }
+                    Box {
+                        IconButton(onClick = { menuAbierto = true }) {
+                            Icon(Icons.Default.Backup, contentDescription = "Opciones de copia de seguridad")
+                        }
+                        DropdownMenu(
+                            expanded = menuAbierto,
+                            onDismissRequest = { menuAbierto = false }
+                        ) {
+                            DropdownMenuItem(
+                                text = { Text("Exportar biblioteca (JSON)") },
+                                leadingIcon = { Icon(Icons.Default.Upload, contentDescription = null) },
+                                onClick = {
+                                    menuAbierto = false
+                                    onExportarBackup()
+                                }
+                            )
+                            DropdownMenuItem(
+                                text = { Text("Importar biblioteca (JSON)") },
+                                leadingIcon = { Icon(Icons.Default.Download, contentDescription = null) },
+                                onClick = {
+                                    menuAbierto = false
+                                    onImportarBackup()
+                                }
+                            )
+                        }
                     }
                 }
             )

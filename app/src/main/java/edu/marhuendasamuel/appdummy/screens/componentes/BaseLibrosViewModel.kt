@@ -2,6 +2,8 @@ package edu.marhuendasamuel.appdummy.screens.componentes
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import android.net.Uri
+import edu.marhuendasamuel.appdummy.data.repository.ResultadoImportacion
 import edu.marhuendasamuel.appdummy.data.model.Libro
 import edu.marhuendasamuel.appdummy.data.repository.LibrosRepository
 import edu.marhuendasamuel.appdummy.data.repository.ResultadoSincronizacion
@@ -44,6 +46,10 @@ abstract class BaseLibrosViewModel(
     // ─── Conectividad
     val hayConexion: StateFlow<Boolean> = observadorConectividad.hayConexion
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
+
+    // ─── Resumen de importación para el AlertDialog
+    private val _resumenImportacion = MutableStateFlow<ResultadoImportacion?>(null)
+    val resumenImportacion: StateFlow<ResultadoImportacion?> = _resumenImportacion.asStateFlow()
 
     // ─── Instante de la última sincronización
     val ultimaSincronizacion: StateFlow<Long?> = repository.observarUltimaSincronizacion()
@@ -136,5 +142,42 @@ abstract class BaseLibrosViewModel(
         resultado.comprobados == 0 -> "La biblioteca ya está actualizada."
         resultado.actualizados == 0 -> "Comprobados ${resultado.comprobados} libros, sin cambios."
         else -> "Actualizados ${resultado.actualizados} de ${resultado.comprobados} libros."
+    }
+
+    // ─── Copia de seguridad
+    fun cerrarResumenImportacion() {
+        _resumenImportacion.value = null
+    }
+
+    fun exportarBackup() {
+        viewModelScope.launch {
+            repository.exportarBiblioteca()
+                .onSuccess { uri ->
+                    _eventos.emit(LibrosEvento.CompartirBackup(uri))
+                }
+                .onFailure { error ->
+                    _eventos.emit(
+                        LibrosEvento.MostrarSnackbar(
+                            error.message ?: "Error al exportar la biblioteca"
+                        )
+                    )
+                }
+        }
+    }
+
+    fun importarBackup(uri: Uri) {
+        viewModelScope.launch {
+            repository.importarBiblioteca(uri)
+                .onSuccess { resultado ->
+                    _resumenImportacion.value = resultado
+                }
+                .onFailure { error ->
+                    _eventos.emit(
+                        LibrosEvento.MostrarSnackbar(
+                            "Error al importar: ${error.message ?: "fichero no válido"}"
+                        )
+                    )
+                }
+        }
     }
 }
