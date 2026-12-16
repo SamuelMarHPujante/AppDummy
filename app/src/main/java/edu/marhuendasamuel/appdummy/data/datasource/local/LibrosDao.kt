@@ -90,6 +90,42 @@ interface LibrosDao {
         }
     }
 
+    // ─── Sincronización
+
+    @Query("""
+        SELECT * FROM libros
+        WHERE isbn <> '' AND actualizado_en < :anteriorA
+        ORDER BY actualizado_en ASC
+        LIMIT :maximo
+    """)
+    suspend fun obtenerCaducados(anteriorA: Long, maximo: Int): List<Libro>
+
+    @Query("SELECT MAX(actualizado_en) FROM libros")
+    fun observarUltimaSincronizacion(): Flow<Long?>
+
+    @Query("""
+        UPDATE libros SET
+            titulo = :titulo,
+            autor = :autor,
+            year = :year,
+            isbn = :isbn,
+            cover = :cover,
+            actualizado_en = :actualizadoEn
+        WHERE id = :id
+    """)
+    suspend fun actualizarDesdeRed(
+        id: String,
+        titulo: String,
+        autor: String,
+        year: Int?,
+        isbn: String,
+        cover: String?,
+        actualizadoEn: Long
+    )
+
+    @Query("UPDATE libros SET actualizado_en = :instante WHERE id = :id")
+    suspend fun marcarComprobado(id: String, instante: Long)
+
     // ─── Importación de copia de seguridad
 
     @Transaction
@@ -127,42 +163,6 @@ interface LibrosDao {
             descartados
         )
     }
-
-    // ─── Sincronización
-
-    @Query("""
-        SELECT * FROM libros
-        WHERE isbn <> '' AND actualizado_en < :anteriorA
-        ORDER BY actualizado_en ASC
-        LIMIT :maximo
-    """)
-    suspend fun obtenerCaducados(anteriorA: Long, maximo: Int): List<Libro>
-
-    @Query("SELECT MAX(actualizado_en) FROM libros")
-    fun observarUltimaSincronizacion(): Flow<Long?>
-
-    @Query("""
-        UPDATE libros SET
-            titulo = :titulo,
-            autor = :autor,
-            year = :year,
-            isbn = :isbn,
-            cover = :cover,
-            actualizado_en = :actualizadoEn
-        WHERE id = :id
-    """)
-    suspend fun actualizarDesdeRed(
-        id: String,
-        titulo: String,
-        autor: String,
-        year: Int?,
-        isbn: String,
-        cover: String?,
-        actualizadoEn: Long
-    )
-
-    @Query("UPDATE libros SET actualizado_en = :instante WHERE id = :id")
-    suspend fun marcarComprobado(id: String, instante: Long)
 }
 
 @Dao

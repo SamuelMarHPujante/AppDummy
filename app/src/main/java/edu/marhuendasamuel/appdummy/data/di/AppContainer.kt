@@ -1,6 +1,7 @@
 package edu.marhuendasamuel.appdummy.data.di
 
 import android.content.Context
+import edu.marhuendasamuel.appdummy.data.datasource.backup.BackupDataSource
 import edu.marhuendasamuel.appdummy.data.datasource.local.AppDatabase
 import edu.marhuendasamuel.appdummy.data.datasource.local.LocalDataSource
 import edu.marhuendasamuel.appdummy.data.datasource.remote.RemoteDataSource
@@ -24,13 +25,17 @@ class DefaultAppContainer(context: Context) : AppContainer {
 
     // ─── Capa remota
     override val okHttpClient: OkHttpClient by lazy { RetrofitClient.okHttpClient }
+
+    // ─── Copia de seguridad
     private val remoteDataSource: RemoteDataSource by lazy {
         RemoteDataSource(RetrofitClient.openLibraryApiService)
     }
 
+    private val backupDataSource: BackupDataSource by lazy { BackupDataSource(context) }
+
     // ─── Repositorio
     override val librosRepository: LibrosRepository by lazy {
-        LibrosRepository(localDataSource, remoteDataSource)
+        LibrosRepository(localDataSource, remoteDataSource, backupDataSource)
     }
 
     // ─── Servicios del sistema

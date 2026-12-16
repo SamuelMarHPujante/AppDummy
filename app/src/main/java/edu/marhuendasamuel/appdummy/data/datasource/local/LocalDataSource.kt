@@ -41,4 +41,8 @@ class LocalDataSource(private val dao: LibrosDao) {
             cover = datos.cover,
             actualizadoEn = instante
         )
+
+    // ─── Importación de copia de seguridad
+
+    suspend fun fusionarBackup(libros: List<Libro>) = dao.fusionarBackup(libros)
 }

@@ -1,10 +1,14 @@
 package edu.marhuendasamuel.appdummy.data.repository
 
+import android.net.Uri
+import edu.marhuendasamuel.appdummy.data.datasource.backup.toLibro
+import edu.marhuendasamuel.appdummy.data.datasource.backup.BackupDataSource
 import edu.marhuendasamuel.appdummy.data.datasource.local.LocalDataSource
 import edu.marhuendasamuel.appdummy.data.datasource.remote.RemoteDataSource
 import edu.marhuendasamuel.appdummy.data.model.Libro
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import retrofit2.HttpException
 import java.io.IOException
 import kotlin.math.sin
@@ -13,7 +17,8 @@ import kotlin.time.Duration.Companion.milliseconds
 
 class LibrosRepository(
     private val localDataSource: LocalDataSource,
-    private val remoteDataSource: RemoteDataSource
+    private val remoteDataSource: RemoteDataSource,
+    private val backupDataSource: BackupDataSource
 ) {
     companion object {
         private val PERIODO_VALIDEZ = 7.days
@@ -103,5 +108,18 @@ class LibrosRepository(
         429 -> "Demasiadas peticiones. Inténtalo dentro de unos segundos."
         in 500..599 -> "Error del servidor de Open Library ($codigo)."
         else -> "Error HTTP $codigo"
+    }
+
+    // ─── Copia de seguridad
+
+    suspend fun exportarBiblioteca(): Result<Uri> = runCatching {
+        val libros = observarLibros().first()
+        backupDataSource.exportarAJson(libros)
+    }
+
+    suspend fun importarBiblioteca(uri: Uri): Result<ResultadoImportacion> = runCatching {
+        val dtos = backupDataSource.leerDesdeJson(uri)
+        val libros = dtos.map { it.toLibro() }
+        localDataSource.fusionarBackup(libros)
     }
 }
