@@ -88,9 +88,6 @@ fun MuestraLibros(
                     ) {
                         Icon(Icons.Default.Refresh, contentDescription = "Sincronizar")
                     }
-                    IconButton(onClick = onPerfilClick) { // no hace nada de momento
-                        Icon(Icons.Default.AccountCircle, contentDescription = "Perfil")
-                    }
                     Box {
                         IconButton(onClick = { menuAbierto = true }) {
                             Icon(Icons.Default.Backup, contentDescription = "Opciones de copia de seguridad")
@@ -116,6 +113,9 @@ fun MuestraLibros(
                                 }
                             )
                         }
+                    }
+                    IconButton(onClick = onPerfilClick) { // no hace nada de momento
+                        Icon(Icons.Default.AccountCircle, contentDescription = "Perfil")
                     }
                 }
             )
