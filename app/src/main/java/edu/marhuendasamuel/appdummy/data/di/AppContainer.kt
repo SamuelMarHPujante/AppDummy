@@ -25,12 +25,11 @@ class DefaultAppContainer(context: Context) : AppContainer {
 
     // ─── Capa remota
     override val okHttpClient: OkHttpClient by lazy { RetrofitClient.okHttpClient }
-
-    // ─── Copia de seguridad
     private val remoteDataSource: RemoteDataSource by lazy {
         RemoteDataSource(RetrofitClient.openLibraryApiService)
     }
 
+    // ─── Copia de seguridad
     private val backupDataSource: BackupDataSource by lazy { BackupDataSource(context) }
 
     // ─── Repositorio
