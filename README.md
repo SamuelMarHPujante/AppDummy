@@ -1,5 +1,5 @@
 ﻿# AppDummy — Reto final (R-APPDUMMY)
-Samuel Marhuenda [Tus Apellidos] · [Tu NIA]
+Samuel / Legolas Marhuenda Pujante · 10509854
 
 ## Reto elegido
 **Reto B · Copia de seguridad en JSON**, partiendo del **DPG3** de AppDummy (con persistencia local en Room, integración con Open Library y soporte offline-first).
@@ -19,8 +19,8 @@ Se ha implementado un sistema completo de exportación e importación de la bibl
 - `data/di/AppContainer.kt` *(Data - DI)*: Instancia e inyecta `BackupDataSource(context)` en `LibrosRepository`.
 - `screens/componentes/LibrosEvento.kt` *(UI - ViewModel)*: Añade el evento puntual `CompartirBackup(val uri: Uri)`.
 - `screens/componentes/BaseLibrosViewModel.kt` *(UI - ViewModel)*: Centraliza `exportarBackup()`, `importarBackup(uri)`, `resumenImportacion` y `cerrarResumenImportacion()`, heredados automáticamente por `LibrosViewModel` y `FavoritosViewModel`.
-- `screens/common/ItemLibro.kt` *(UI - Componentes)*: Amplía `MuestraLibros` con un `DropdownMenu` en la `TopAppBar` para lanzar Exportar e Importar.
-- `screens/common/GestionBackupUi.kt` *(UI - Componentes)*: Composable auxiliar (`rememberBackupLauncherYDialogo`) que registra `ActivityResultContracts.OpenDocument()` y renderiza el `AlertDialog` de resumen.
+- `screens/componentes/PantallaLibros.kt` *(UI - Componentes)*: Amplía `MuestraLibros` con un `DropdownMenu` en la `TopAppBar` para lanzar Exportar e Importar.
+- `screens/componentes/GestionBackupUi.kt` *(UI - Componentes)*: Composable auxiliar (`rememberBackupLauncherYDialogo`) que registra `ActivityResultContracts.OpenDocument()` y renderiza el `AlertDialog` de resumen.
 - `screens/listado/PantallaListado.kt` y `screens/favoritos/PantallaFavoritos.kt` *(UI - Pantallas)*: Conectan el `Intent.createChooser` (`ACTION_SEND` + `FLAG_GRANT_READ_URI_PERMISSION`) y los callbacks de copia de seguridad.
 
 ## Dependencias y permisos añadidos
@@ -41,5 +41,4 @@ Se consideró usar **`ActivityResultContracts.CreateDocument("application/json")
 
 ## Limitaciones conocidas
 - **Serialización de valores por defecto:** Por defecto, `kotlinx.serialization` omite `es_favorito: false` y `leido: false` en el JSON generado. No afecta al reimportar (el DTO tiene esos valores por defecto), aunque con más tiempo se activaría `encodeDefaults = true` para que siempre queden explícitos en el fichero.
-- **Formato de URL de portadas en Open Library:** Algunos registros antiguos guardados antes de la corrección contenían `.jpg.default=false` en lugar de `.jpg?default=false`, impidiendo cargar la carátula hasta refrescar los datos o importar un backup corregido.
 - **Pruebas automatizadas de backup:** Se han verificado manualmente los casos límite (JSON vacío, corrupto y registro sin `id`), pero con más tiempo se añadirían tests unitarios específicos para `BackupDataSource` y `fusionarBackup`.
