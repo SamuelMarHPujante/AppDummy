@@ -1,7 +1,6 @@
 package edu.marhuendasamuel.appdummy.screens.componentes
 
 import android.text.format.DateUtils
-import android.util.Patterns
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Arrangement
@@ -20,15 +19,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import coil3.compose.AsyncImage
-import coil3.request.ImageRequest
-import coil3.request.crossfade
-import edu.marhuendasamuel.appdummy.R
 import edu.marhuendasamuel.appdummy.data.model.Libro
-import edu.marhuendasamuel.appdummy.screens.componentes.LibrosUiState
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
